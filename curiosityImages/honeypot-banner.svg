@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1020"/>
+      <stop offset="1" stop-color="#1a1033"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.55" r="0.5">
+      <stop offset="0" stop-color="#ffb300" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#ffb300" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="pot" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#7a3e00"/>
+      <stop offset="0.45" stop-color="#d9861a"/>
+      <stop offset="1" stop-color="#5c2e00"/>
+    </linearGradient>
+    <linearGradient id="honey" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd54a"/>
+      <stop offset="1" stop-color="#ff9800"/>
+    </linearGradient>
+    <pattern id="hex" width="56" height="97" patternUnits="userSpaceOnUse" patternTransform="scale(0.6)">
+      <path d="M28 0 L56 16 L56 48 L28 64 L0 48 L0 16 Z M28 64 L28 97" fill="none" stroke="#ffb300" stroke-opacity="0.12" stroke-width="2"/>
+    </pattern>
+    <filter id="soft"><feGaussianBlur stdDeviation="2"/></filter>
+  </defs>
+
+  <rect width="1200" height="400" fill="url(#bg)"/>
+  <rect width="1200" height="400" fill="url(#hex)"/>
+  <ellipse cx="600" cy="230" rx="360" ry="200" fill="url(#glow)"/>
+
+  <!-- circuit traces -->
+  <g stroke="#00e5ff" stroke-width="2" fill="none" stroke-opacity="0.55">
+    <path d="M0 120 H180 L220 160 H420"/>
+    <path d="M0 300 H140 L180 260 H430"/>
+    <path d="M1200 110 H1010 L970 150 H780"/>
+    <path d="M1200 290 H1050 L1010 250 H770"/>
+    <path d="M60 200 H300 L330 230 H440"/>
+    <path d="M1140 200 H900 L870 230 H760"/>
+  </g>
+  <g fill="#00e5ff">
+    <circle cx="420" cy="160" r="5"/><circle cx="430" cy="260" r="5"/><circle cx="440" cy="230" r="5"/>
+    <circle cx="780" cy="150" r="5"/><circle cx="770" cy="250" r="5"/><circle cx="760" cy="230" r="5"/>
+  </g>
+
+  <!-- dripping binary honey -->
+  <g font-family="Consolas, monospace" font-size="16" fill="#ffd54a" fill-opacity="0.55">
+    <text x="90" y="60">01001000 01001111 01001110 01000101 01011001</text>
+    <text x="760" y="60">.env  AWS_SECRET=AKIA****  ADMIN_PASSWORD=****</text>
+    <text x="80" y="370">GET /wp-login.php 404</text>
+    <text x="900" y="370">tripwire: canary_login</text>
+  </g>
+
+  <!-- the pot -->
+  <g transform="translate(600 235)">
+    <ellipse cx="0" cy="135" rx="150" ry="16" fill="#000" opacity="0.4" filter="url(#soft)"/>
+    <path d="M-120 -60 C-175 -20 -175 100 -100 130 L100 130 C175 100 175 -20 120 -60 Z" fill="url(#pot)" stroke="#ffcc66" stroke-width="3"/>
+    <rect x="-130" y="-80" width="260" height="26" rx="10" fill="#8a4a05" stroke="#ffcc66" stroke-width="3"/>
+    <!-- honey overflowing -->
+    <path d="M-118 -54 H118 V-40 C100 -40 100 -5 88 -5 C76 -5 78 -40 60 -40 C45 -40 45 20 30 20 C15 20 18 -40 -5 -40 C-25 -40 -22 -10 -38 -10 C-54 -10 -50 -40 -70 -40 C-90 -40 -88 5 -100 5 C-112 5 -110 -40 -118 -40 Z" fill="url(#honey)"/>
+    <!-- label -->
+    <rect x="-70" y="20" width="140" height="64" rx="8" fill="#0b1020" stroke="#00e5ff" stroke-width="2"/>
+    <path d="M-20 44 V36 A20 20 0 0 1 20 36 V44" fill="none" stroke="#00e5ff" stroke-width="5"/>
+    <rect x="-28" y="44" width="56" height="32" rx="5" fill="#00e5ff"/>
+    <circle cx="0" cy="58" r="5" fill="#0b1020"/>
+    <rect x="-2" y="58" width="4" height="10" fill="#0b1020"/>
+    <!-- dipper -->
+    <g transform="rotate(-28)">
+      <rect x="-6" y="-210" width="12" height="150" rx="6" fill="#c97a1a" stroke="#ffcc66" stroke-width="2"/>
+      <g fill="#ffb300" stroke="#ffcc66" stroke-width="2">
+        <ellipse cx="0" cy="-90" rx="22" ry="9"/>
+        <ellipse cx="0" cy="-74" rx="24" ry="9"/>
+        <ellipse cx="0" cy="-58" rx="22" ry="9"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- bug-bots attracted to the pot -->
+  <g fill="#ff3d71" stroke="#ff8fab" stroke-width="1.5">
+    <g transform="translate(470 110)"><circle r="9"/><path d="M-9 0 H-18 M9 0 H18 M-6 -7 L-12 -14 M6 -7 L12 -14" fill="none"/></g>
+    <g transform="translate(760 95) rotate(20)"><circle r="8"/><path d="M-8 0 H-16 M8 0 H16 M-5 -6 L-11 -12 M5 -6 L11 -12" fill="none"/></g>
+    <g transform="translate(820 190) rotate(-15)"><circle r="7"/><path d="M-7 0 H-14 M7 0 H14 M-5 -5 L-10 -11 M5 -5 L10 -11" fill="none"/></g>
+  </g>
+  <g stroke="#ff8fab" stroke-width="1.5" stroke-dasharray="4 6" fill="none" opacity="0.6">
+    <path d="M380 60 Q430 70 470 110"/>
+    <path d="M880 40 Q800 60 760 95"/>
+    <path d="M940 230 Q880 180 820 190"/>
+  </g>
+</svg>
