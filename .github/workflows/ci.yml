@@ -42,6 +42,11 @@ jobs:
           name: package
           path: dist/
 
+      - name: Run Dastardly Action Step
+        uses: PortSwigger/dastardly-github-action@main
+        with:
+          target-url: 'https://pizza.cs329.click'
+
       
           
   #     - name: Run tests
