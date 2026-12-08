@@ -8,7 +8,7 @@
 | --- | --- |
 | **Date** | December 7, 2026 |
 | **Target** | pizza.byucanadian.click (frontend) / pizza-service.byucanadian.click (`PUT /api/auth`) |
-| **Classification** | OWASP A07:2021 — Identification and Authentication Failures |
+| **Classification** | Identification and Authentication Failures |
 | **Severity** | 3 — High |
 | **Description** | The login flow issued a valid session token without a correct password. By driving the `PUT /api/auth` endpoint directly, I was able to authenticate as arbitrary existing accounts — including the admin account — without ever supplying that account's password. Because the password comparison could be skipped/satisfied, the server returned a legitimate JWT for whatever registered email I named, granting me that user's full session and role. Logging in as the admin account escalated my privileges to administrator level, giving full access to the admin dashboard (all franchises, stores, and user management). |
 | **Images** | ![Login accepted without a password](images/attack1-login-without-password.png) |
@@ -20,7 +20,7 @@
 | --- | --- |
 | **Date** | December 7, 2026 |
 | **Target** | pizza-service.byucanadian.click (`GET /api/franchise`) |
-| **Classification** | OWASP A03:2021 — Injection |
+| **Classification** | Injection |
 | **Severity** | 1 — Low |
 | **Description** | The `GET /api/franchise` listing endpoint feeds its query parameters into the database query without proper validation/parameterization. Supplying a malformed `limit` value — `?name=*&limit=10abc&page=0` — passed the non-numeric `10abc` through to the SQL `LIMIT` clause, producing an unhandled database error returned to the client as `{"message":"internal server error"}` (HTTP 500). This confirms attacker-controlled input reaches the SQL layer unsanitized, and that query errors are surfaced to the caller. The injection did not read or modify any data in this instance — it only triggered the error — so impact was limited, but it proves the endpoint is injectable and that an attacker can influence the raw query. |
 | **Images** | ![Injected limit value triggers an internal server error](images/attack2-sql-injection.png) |
@@ -32,7 +32,7 @@
 | --- | --- |
 | **Date** | December 7, 2026 |
 | **Target** | pizza.byucanadian.click / pizza-service.byucanadian.click (`POST /api/auth`) |
-| **Classification** | OWASP A07:2021 — Identification and Authentication Failures (identity uniqueness not enforced; also A04 Insecure Design) |
+| **Classification** | Identification and Authentication Failures (identity uniqueness not enforced; also A04 Insecure Design) |
 | **Severity** | 1 — Low |
 | **Description** | Registration does not enforce a unique email. I was able to create multiple distinct user accounts that all share the same email address — including re-registering against `a@jwt.com`, the admin's address, which created a brand-new **diner** account using that email (see image: name `admin`, email `a@jwt.com`, role `diner`). Because login resolves an account with `SELECT * FROM user WHERE email=?` and uses the first matching row, only the earliest-created account for a given email can ever authenticate. Every later duplicate is effectively shadowed — its credentials are accepted at registration but can never be used to log in, since the query always returns the original account. This is an identity-integrity flaw: it permits account-collision/squatting, confuses which record a given email maps to, and permanently locks the duplicate accounts out of login. No privilege escalation occurred (the colliding account was created as a diner), so impact is limited. |
 | **Images** | ![Duplicate account registered on admin's email, resolves as a diner](images/attack3-duplicate-email.png) |
@@ -44,7 +44,7 @@
 | --- | --- |
 | **Date** | December 7, 2026 |
 | **Target** | pizza.byucanadian.click / pizza-service.byucanadian.click (`POST /api/order`) |
-| **Classification** | OWASP A04:2021 — Insecure Design (also A08 Software and Data Integrity Failures) |
+| **Classification** | Insecure Design (also Software and Data Integrity Failures) |
 | **Severity** | 2 — Medium |
 | **Description** | The order endpoint trusts the item price supplied by the client instead of looking it up server-side from the menu. By submitting an order whose item price was set to `0`, the backend accepted it without validation, persisted the order, and the pizza factory fulfilled it — issuing a valid delivery JWT. The result (see image) is a completed order with a **total of 0 ฿**. An attacker can order any quantity of pizzas for free. |
 | **Images** | ![Order fulfilled with a total of 0](images/attack4-zero-price-order.png) |
@@ -74,12 +74,64 @@
 | **Images** | ![DELETE /api/franchise/0 wiped all admin and diner roles](images/attack6-delete-franchise-0-roles.png) |
 | **Corrections** | I added `authenticateToken` and an `isRole(Role.Admin)` check to `DELETE /api/franchise/:franchiseId`, matching the sibling create route. Reject `franchiseId=0` (and any non-existent franchise) explicitly. Scope the role deletion so it only removes `role='franchisee'` rows for that specific franchise (`DELETE FROM userRole WHERE objectId=? AND role='franchisee'`) rather than everything sharing an `objectId`. |
 
----
+## Self-attack records on Amelia Sommercorn
+
+### Self Attack 1
+| Item | Result |
+| --- | --- |
+| Date | December 7th, 2026 |
+| Target | pizza.ansommer.click |
+| Classification | Identification and Authentication Failures |
+| Severity | 2 |
+| Description | Burpsuite brute force attack. Empty password was able to log in |
+| Images | ![Brute force attack](images/bruteForce.jpg) |
+| Corrections | Reject empty passwords |
+
+### Self Attack 2
+| Item | Result |
+| --- | --- |
+| Date | December 7th, 2026 |
+| Target | pizza.ansommer.click |
+| Classification | Injection |
+| Severity | 1 |
+| Description | SQL Injection into update user input. Successfully changed the SQL query but did not successfully execute multiple queries |
+| Images | ![SQL injection](images/SqlInjection.jpg) |
+| Corrections | User parameterized queries |
+
+### Self Attack 3
+| Item | Result |
+| --- | --- |
+| Date | December 7th, 2026 |
+| Target | pizza.ansommer.click |
+| Classification | Mishandled Exceptions |
+| Severity | 1 |
+| Description | Logged in with incorrect information to produce 404 error. Able to see stack field and internal source |
+| Images | ![Mishandled exception](images/Exception.jpg) |
+| Corrections | Only send sensitive error info to the server logs |
+
+### Self Attack 4
+| Item | Result |
+| --- | --- |
+| Date | December 7th, 2026 |
+| Target | pizza.ansommer.click |
+| Classification | Security Misconfiguration |
+| Severity | 3 |
+| Description | Logged into admin with password 'admin'. Could have deleted users, franchises, changed the admin password, etc. |
+| Images | ![Admin](images/Admin.jpg) |
+| Corrections | Don't seed the database with the admin password as 'admin' / don't have the admin password be 'admin' |
+
+### Self Attack 5
+| Item | Result |
+| --- | --- |
+| Date | December 7th, 2026 |
+| Target | pizza.ansommer.click |
+| Classification | Broken Access Control |
+| Severity | 3 |
+| Description | Able to modify the price of a pizza and order it for 0 bitcoin |
+| Images | ![Free pizza](images/attack4-zero-price-order.png) |
+| Corrections | Look up the price from the menu so changing the request can't change it |
 
 ## Peer-attack records on Amelia Sommercorn
-
-**Peer:** Amelia Sommercorn
-**Peer target:** pizza.ansommer.click
 
 ### Peer Attack 1 — Authentication bypass attempt (login without a password) — blocked
 
@@ -140,6 +192,63 @@
 | **Description** | Using Burp Suite Proxy to intercept and edit the request, I attempted the same price-tampering attack that succeeded against my own deployment (see Attack 4): submitting an order with the item price set to `0.00` (menuId 1, "Veggie", storeId 1, franchiseId 1). Unlike my own site, the peer's backend did not trust the client-supplied price — the order was still created (order ID 830, pie count 1), but the returned total was `0.004 ฿`, matching the item's real menu price rather than the tampered `0.00` value. This confirms the server recomputes/validates the price authoritatively (likely from a server-side menu lookup) instead of accepting the client's submitted price. No financial-loss vulnerability was achieved. |
 | **Images** | ![Tampered price of 0.00 sent, but server returned the correct total of 0.004](images/peer-attack5-price-tamper-blocked.png) |
 | **Corrections** | None needed — the peer's `POST /api/order` endpoint already recomputes the order total from the authoritative server-side price rather than trusting the client-submitted value, closing off the price-tampering flaw that affected my own deployment. |
+
+## Peer-attack records on Nathan Sims
+
+### Peer Attack 1
+| Item | Result |
+| --- | --- |
+| Date | December 7th, 2026 |
+| Target | pizza.byucanadian.click |
+| Classification | Broken Access Control |
+| Severity | 0 |
+| Description | Tried to access admin/dashboard routes through url. Unsuccessful |
+| Images | ![Admin route](images/noRouteWithoutAuthorization.jpg) ![Franchise route](images/noFranchiseDashboardWithoutAuthorization.jpg)|
+| Corrections | NA |
+
+### Peer Attack 2
+| Item | Result |
+| --- | --- |
+| Date | December 7th, 2026 |
+| Target | pizza.byucanadian.click |
+| Classification | Injection |
+| Severity | 0 |
+| Description | SQL Injection into update user input. Unsuccessful |
+| Images | ![Failed SQL injectiong](images/noSQLInjection.jpg) |
+| Corrections | NA |
+
+### Peer Attack 3
+| Item | Result |
+| --- | --- |
+| Date | December 7th, 2026 |
+| Target | pizza.byucanadian.click |
+| Classification | Security Misconfiguration/Identification and Authentication Failures |
+| Severity | 0 |
+| Description | Tried brute force attack to figure out admin email or accepted passwords. Unsuccessful |
+| Images | ![Failed brute force](images/bruteForceAttack.jpg) ![Failed brute forcec 2](images/noBlankPassword.jpg) |
+| Corrections | NA |
+
+### Peer Attack 4
+| Item | Result |
+| --- | --- |
+| Date | December 7th, 2026 |
+| Target | pizza.byucanadian.click |
+| Classification | Broken Access Control |
+| Severity | 0 |
+| Description | Tried to modify the request to change the pizza price to 0. Unsuccessful |
+| Images | ![Failed free pizza](images/peer-attack5-price-tamper-blocked.png) |
+| Corrections | NA |
+
+### Peer Attack 5
+| Item | Result |
+| --- | --- |
+| Date | December 7th, 2026 |
+| Target | pizza.byucanadian.click |
+| Classification | Software and Data Integrity Failure |
+| Severity | 2 |
+| Description | Able to find jwt-pizza-service repository and see code history, dependencies, pipelines, etc |
+| Images | ![github account](images/githubAccount.jpg) |
+| Corrections | Make the repository private or limit access |
 
 ## Combined Learnings
 
