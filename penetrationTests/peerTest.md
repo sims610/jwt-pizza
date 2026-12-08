@@ -250,9 +250,11 @@
 | Severity | 2 |
 | Description | Able to find jwt-pizza-service repository and see code history, dependencies, pipelines, etc |
 | Images | ![github account](images/githubAccount.jpg) |
-| Corrections | Make the repository private or limit access |
+| Corrections | Make the repository private or limit access to it. Especially limit access to the artifact that is made when the ci pipeline goes through. |
 
 ## Summary of Learnings
+
+We learned several things from doing this activity.
 
 From this activity, we both learned several valuable things. We found that there are a lot of vulerabilities to be aware of. While there are a lot of vulnerabilities, we also found that it is not that difficult to guard against the common attacks. The internet has led us into a world where things are very well documented, and you can find lots of sources to fix any vulnerabilities. We both tried attacking each other's websites, and many of the attacks were blocked.
 
