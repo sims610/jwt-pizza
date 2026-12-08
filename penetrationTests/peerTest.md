@@ -131,6 +131,8 @@
 | Images | ![Free pizza](images/attack4-zero-price-order.png) |
 | Corrections | Look up the price from the menu so changing the request can't change it |
 
+---
+
 ## Peer-attack records on Amelia Sommercorn
 
 ### Peer Attack 1 — Authentication bypass attempt (login without a password) — blocked
@@ -250,7 +252,7 @@
 | Images | ![github account](images/githubAccount.jpg) |
 | Corrections | Make the repository private or limit access |
 
-## Combined Learnings
+## Summary of Learnings
 
 From this activity, we both learned several valuable things. We found that there are a lot of vulerabilities to be aware of. While there are a lot of vulnerabilities, we also found that it is not that difficult to guard against the common attacks. The internet has led us into a world where things are very well documented, and you can find lots of sources to fix any vulnerabilities. We both tried attacking each other's websites, and many of the attacks were blocked.
 
